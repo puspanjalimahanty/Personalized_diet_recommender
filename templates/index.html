@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Diet Recommendation</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #a6ffcb, #12d8fa, #1fa2ff);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .image-section img {
+  filter: brightness(0.9) contrast(1.05);
+}
+
+
+    /* 🌐 Navbar */
+    nav {
+      width: 100%;
+      background: rgba(255,255,255,0.2);
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+    .nav-right {
+  margin-right: 100px; /* moves entire block left */
+  display: flex;
+  align-items: center;
+  gap: 20px; /* equal space between Login and Register */
+}
+    .nav-left h1 {
+      font-size: 20px;
+      color: white;
+      margin: 0;
+    }
+    .nav-right a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .nav-right a:hover { color: #023e8a; }
+
+    /* 🎨 Layout */
+    .main-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 100px;
+      padding: 40px;
+    }
+
+    .text-content {
+      flex: 1;
+      min-width: 300px;
+      padding: 20px;
+      color: #023e8a;
+    }
+
+    .text-content h1 {
+      font-size: 34px;
+      line-height: 1.3;
+    }
+
+    .text-content p {
+      font-size: 16px;
+      color: #333;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .image-section {
+      flex: 1;
+      min-width: 300px;
+      text-align: center;
+    }
+
+    .image-section img {
+      width: 350px;
+      max-width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* 📋 Form Container */
+    .form-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 30px 40px;
+      width: 350px;
+      margin-top: 40px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    button:hover { background-color: #023e8a; }
+
+    footer {
+      text-align: center;
+      color: white;
+      padding: 15px;
+      margin-top: auto;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .main-section {
+        flex-direction: column;
+        text-align: center;
+      }
+      .text-content { margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌐 Navbar -->
+  <nav>
+    <div class="nav-left">
+      <h1>🥗 AI Diet Planner</h1>
+    </div>
+    <div class="nav-right">
+      {% if session.get('user_name') %}
+        <span>👋 Hi, {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- 💡 Hero + Form Section -->
+  <section class="main-section">
+    <div class="text-content">
+      <h1><i class="fa-solid fa-bowl-food"></i> Eat Smart. Live Fit.</h1>
+      <p>Get your AI-powered personalized diet plan based on your age, activity, and goals.  
+      Designed to balance taste and nutrition just for you!</p>
+    </div>
+
+    <div class="image-section">
+<img src="{{ url_for('static', filename='healthy food.jpeg') }}" alt="healthy food">
+
+    </div>
+
+    <div class="form-card">
+      <form method="POST" action="/recommend">
+        <label>Age:</label>
+        <input type="number" name="age" required>
+
+        <label>Gender:</label>
+        <select name="gender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+
+        <label>Height (cm):</label>
+        <input type="number" name="height" required>
+
+        <label>Weight (kg):</label>
+        <input type="number" name="weight" required>
+
+        <label>Activity:</label>
+        <select name="activity">
+          <option value="1.2">Sedentary</option>
+          <option value="1.55">Moderate</option>
+          <option value="1.9">Active</option>
+        </select>
+
+        <label>Goal:</label>
+        <select name="goal">
+          <option value="lose">Lose Weight</option>
+          <option value="maintain">Maintain</option>
+          <option value="gain">Gain Weight</option>
+        </select>
+
+        <label>Food Type:</label>
+        <select name="food_type">
+          <option value="veg">Veg</option>
+          <option value="non-veg">Non-Veg</option>
+        </select>
+
+        <button type="submit"><i class="fa-solid fa-paper-plane"></i> Get My Plan</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 AI Diet Recommender | Designed with ❤️ by Puspanjali
+  </footer>
+
+</body>
+</html>

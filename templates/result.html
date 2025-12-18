@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Diet Recommendation Results</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      background: #f7f9fc;
+      color: #333;
+      padding: 30px;
+    }
+    h2 {
+      text-align: center;
+      color: #0077b6;
+    }
+    section {
+      background: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin: 20px auto;
+      width: 80%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h3 {
+      color: #023e8a;
+      border-bottom: 2px solid #0077b6;
+      padding-bottom: 6px;
+    }
+    ul { list-style-type: none; padding: 0; }
+    li { padding: 6px 0; }
+    .metrics {
+      color: #555;
+      font-size: 14px;
+    }
+    .summary {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Recommended Meals (Daily Calorie Target: {{ calories }} kcal)</h2>
+
+  <section>
+    <h3>🍳 Breakfast</h3>
+    <ul>
+      {% for meal, prob in breakfast %}
+        <li><b>{{ meal.meal_name }}</b> — {{ meal.calories }} kcal<br>
+        <span class="metrics">Protein: {{ meal.protein }}g | Carbs: {{ meal.carbs }}g | Fat: {{ meal.fat }}g | AI Score: {{ prob }}%</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3>🥗 Lunch</h3>
+    <ul>
+      {% for meal, prob in lunch %}
+        <li><b>{{ meal.meal_name }}</b> — {{ meal.calories }} kcal<br>
+        <span class="metrics">Protein: {{ meal.protein }}g | Carbs: {{ meal.carbs }}g | Fat: {{ meal.fat }}g | AI Score: {{ prob }}%</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3>🍲 Dinner</h3>
+    <ul>
+      {% for meal, prob in dinner %}
+        <li><b>{{ meal.meal_name }}</b> — {{ meal.calories }} kcal<br>
+        <span class="metrics">Protein: {{ meal.protein }}g | Carbs: {{ meal.carbs }}g | Fat: {{ meal.fat }}g | AI Score: {{ prob }}%</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3>📊 Macronutrient Summary</h3>
+    <canvas id="macroChart"></canvas>
+    <div class="summary">
+      Protein: {{ total_protein }}g | Carbs: {{ total_carbs }}g | Fat: {{ total_fat }}g
+    </div>
+  </section>
+
+  <script>
+  const protein = parseFloat('{{ total_protein }}');
+  const carbs   = parseFloat('{{ total_carbs }}');
+  const fat     = parseFloat('{{ total_fat }}');
+
+  new Chart(document.getElementById('macroChart').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels: ['Protein', 'Carbs', 'Fat'],
+      datasets: [{
+        data: [protein, carbs, fat],
+        backgroundColor: ['#0077b6', '#48cae4', '#90e0ef']
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+  </script>
+
+</body>
+</html>
